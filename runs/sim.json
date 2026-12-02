@@ -249,6 +249,16 @@
       "needs": [
         "ilash"
       ]
+    },
+    "pheno_cov_ibd": {
+      "description": "y_i y_j on relatedness, iLASH IBD next to GRM / PC-Relate / Weir-Goudet: slope, intercept, r2; binned means",
+      "dir": "pheno_cov_ibd",
+      "pattern": "estimates.tsv",
+      "needs": [
+        "phenotypes",
+        "grm_shards",
+        "ilash"
+      ]
     }
   }
 }
