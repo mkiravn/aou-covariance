@@ -37,7 +37,7 @@
     "cov_n_pcs": 10,
     "cov_r2": 0.1,
     "cov_kin_cut": 0.1,
-    "pcr_n_pcs": 4,
+    "pcr_n_pcs": 8,
     "bins": {
       "fine": 0.001,
       "mid": 0.005,
