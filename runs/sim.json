@@ -259,6 +259,15 @@
         "grm_shards",
         "ilash"
       ]
+    },
+    "greml": {
+      "description": "GREML (AI-REML, unconstrained) with GRM / PC-Relate / Weir-Goudet, each alone and with its >=0.05 relatives component; GRM + iLASH IBD",
+      "dir": "greml",
+      "pattern": "estimates.tsv",
+      "needs": [
+        "phenotypes",
+        "grm_shards"
+      ]
     }
   }
 }
