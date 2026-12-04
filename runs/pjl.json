@@ -27,7 +27,8 @@
       "plink2": "~/bin/plink2",
       "plink": "~/bin/plink",
       "grm_class_tool": "src/grm_class_tool",
-      "ilash": "~/bin/ilash"
+      "ilash": "~/bin/ilash",
+      "gcta": "~/bin/gcta64"
     },
     "threads": 62,
     "superpop": "SAS",
