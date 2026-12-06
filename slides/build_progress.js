@@ -60,7 +60,11 @@ for (const pr of pairs(pick(/binned_by_ibd/))) {
 }
 
 SEC("Phenotypic covariance on IBD");
-for (const m of pick(/ibd_binned_covariance/)) place(slide(`Phenotypic covariance on IBD: ${m.group}`, m.caption), F(m), 0.4, Y0, 12.5, H);
+for (const m of pick(/ibd_binned_covariance\.png$/)) {
+  const z = M.find((q) => q.group === m.group && /ibd_binned_covariance_bulk/.test(q.file));
+  const s = slide(`Phenotypic covariance on IBD: ${m.group}`, m.caption);
+  if (z) { place(s, F(m), 0.4, Y0, 12.5, 2.85); place(s, F(z), 0.4, Y0 + 2.95, 12.5, 2.85); } else place(s, F(m), 0.4, Y0, 12.5, H);
+}
 
 SEC("Phenotypic covariance on GRM, PC-Relate, Weir-Goudet");
 const groups = [...new Set(pick(/binned_covariance_(bulk|full)/).map((m) => m.group))];

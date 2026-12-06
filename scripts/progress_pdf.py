@@ -15,7 +15,7 @@ SECTIONS = [
     ("1. Sample sets", [("pop_gates", "kept_by_population", False)]),
     ("2. iLASH relatives", [("ilash_relatives", "relatives_by_group", False), ("ilash_relatives", "ibd_partners", False)]),
     ("3. IBD vs other relatedness estimators", [("ibd_vs_kinship", "binned_by_ibd", True)]),
-    ("4. Phenotypic covariance on IBD", [("pheno_cov_ibd", "ibd_binned_covariance", True)]),
+    ("4. Phenotypic covariance on IBD", [("pheno_cov_ibd", "ibd_binned_covariance", True), ("pheno_cov_ibd", "ibd_binned_covariance_bulk", True)]),
     ("5. Phenotypic covariance on GRM, PC-Relate, Weir-Goudet", [("pheno_cov_ibd|kin_pheno_cov", "binned_covariance_*", True)]),
     ("6. Slope coefficients", [("pheno_cov_ibd|kin_pheno_cov", "fit_coefficients", True)]),
     ("7. GREML h2", [("greml_across_pops", "h2_by_trait", False)]),
