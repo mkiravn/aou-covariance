@@ -1,0 +1,91 @@
+// Progress deck from scripts/progress_pdf.py's PNG folder:  node slides/build_progress.js <figs_dir> [out.pptx]
+const fs = require("fs"), path = require("path"), os = require("os"), cp = require("child_process");
+const pptxgen = require("pptxgenjs"), sizeOf = require("image-size");
+
+const DIR = process.argv[2], OUT = process.argv[3] || "progress_deck.pptx";
+const M = JSON.parse(fs.readFileSync(path.join(DIR, "manifest.json")));
+const pres = new pptxgen();
+pres.layout = "LAYOUT_WIDE";   // 13.33 x 7.5
+pres.theme = { headFontFace: "Calibri", bodyFontFace: "Calibri" };
+pres.title = "Relatedness and phenotypic covariance: progress";
+pres.defineSlideMaster({ title: "TITLE", background: { color: "FFFFFF" }, objects: [
+  { placeholder: { options: { name: "title", type: "title", x: 0.8, y: 2.3, w: 11.5, h: 1.6, fontSize: 36, bold: true, color: "1A1A1A", valign: "bottom" }, text: "" } },
+  { placeholder: { options: { name: "body", type: "body", x: 0.8, y: 4.1, w: 11.5, h: 1.0, fontSize: 18, color: "444444" }, text: "" } },
+] });
+pres.defineSlideMaster({ title: "CONTENT", background: { color: "FFFFFF" }, slideNumber: { x: 12.4, y: 7.0, fontSize: 10, color: "999999" }, objects: [
+  { placeholder: { options: { name: "title", type: "title", x: 0.5, y: 0.25, w: 12.3, h: 0.7, fontSize: 26, bold: true, color: "1A1A1A", valign: "top" }, text: "" } },
+] });
+
+let sec = "";
+function slide(title, caption) {
+  const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: sec });
+  s.addText(title, { placeholder: "title" });
+  if (caption) s.addText(caption, { x: 0.5, y: 6.85, w: 11.7, h: 0.5, fontSize: 10, color: "777777", isTextBox: true, valign: "top" });
+  return s;
+}
+function crop(f, c) {   // c = { t, b } fractions trimmed
+  const d = sizeOf(f), h = Math.round(d.height * (1 - c.t - c.b));
+  const out = path.join(os.tmpdir(), "progress_crops", `${path.basename(f, ".png")}_${c.t}_${c.b}.png`);
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  cp.execFileSync("magick", [f, "-crop", `${d.width}x${h}+0+${Math.round(d.height * c.t)}`, "+repage", out]);
+  return out;
+}
+function place(s, f, x, y, w, h, c) {   // fit inside the box, keep aspect
+  if (c) f = crop(f, c);
+  const d = sizeOf(f), k = Math.min(w / d.width, h / d.height), iw = d.width * k, ih = d.height * k;
+  s.addImage({ path: f, x: x + (w - iw) / 2, y: y + (h - ih) / 2, w: iw, h: ih, altText: path.basename(f) });
+}
+const F = (m) => path.join(DIR, m.file);
+const pick = (re) => M.filter((m) => re.test(m.file));
+const pairs = (a) => a.reduce((o, m, i) => (i % 2 ? o[o.length - 1].push(m) : o.push([m]), o), []);
+const Y0 = 1.0, H = 5.8;
+
+const t = pres.addSlide({ masterName: "TITLE" });
+t.addText("Relatedness and phenotypic covariance across AoU populations", { placeholder: "title" });
+t.addText("Progress, 19 Nov – 4 Dec 2026", { placeholder: "body" });
+
+const SEC = (title) => { sec = title; pres.addSection({ title }); };
+
+SEC("Sample sets");
+for (const m of pick(/kept_by_population/)) place(slide("Sample sets by N", m.caption), F(m), 0.5, Y0, 12.3, H);
+
+SEC("iLASH relatives");
+for (const m of pick(/relatives_by_group/)) place(slide("Relatives by group", m.caption), F(m), 0.5, Y0, 12.3, H);
+for (const m of pick(/ibd_partners/)) place(slide("IBD partners per person", m.caption), F(m), 0.5, Y0, 12.3, H);
+
+SEC("IBD vs other relatedness");
+for (const pr of pairs(pick(/binned_by_ibd/))) {
+  const s = slide(`IBD vs GRM, PC-Relate, Weir-Goudet: ${pr.map((m) => m.group).join(", ")}`, pr[0].caption);
+  pr.forEach((m, i) => place(s, F(m), 0.4 + i * 6.3, Y0, 6.2, H));
+}
+
+SEC("Phenotypic covariance on IBD");
+for (const m of pick(/ibd_binned_covariance/)) place(slide(`Phenotypic covariance on IBD: ${m.group}`, m.caption), F(m), 0.4, Y0, 12.5, H);
+
+SEC("Phenotypic covariance on GRM, PC-Relate, Weir-Goudet");
+const groups = [...new Set(pick(/binned_covariance_(bulk|full)/).map((m) => m.group))];
+for (const g of groups) {
+  const b = M.find((m) => m.group === g && /binned_covariance_bulk/.test(m.file)), f = M.find((m) => m.group === g && /binned_covariance_full/.test(m.file));
+  const s = slide(`Phenotypic covariance on relatedness: ${g}`, (f || b).caption);
+  if (b && f) { place(s, F(b), 0.4, Y0, 12.5, 2.85); place(s, F(f), 0.4, Y0 + 2.95, 12.5, 2.85); }
+  else place(s, F(b || f), 0.4, Y0, 12.5, H);
+}
+
+SEC("Slope coefficients");
+const LEG = "orange: GRM, blue: PC-Relate, green: Weir-Goudet, pink: IBD; filled: all pairs, open: unrelated pairs (GRM < 0.05; older runs: relatedness < 0.1); bars: 95% CI";
+for (const pr of pairs(pick(/fit_coefficients/))) {
+  const s = slide(`Slope and intercept: ${pr.map((m) => m.group).join(", ")}`, LEG);
+  pr.forEach((m, i) => place(s, F(m), 0.4 + i * 6.3, Y0, 6.2, H, { t: 0, b: 0.535 }));
+}
+
+SEC("GREML h2");
+for (const m of pick(/h2_by_trait/)) place(slide("GREML h2 by trait and population", m.caption), F(m), 0.4, Y0, 12.5, H);
+
+SEC("HE h2 vs cross-product slope");
+for (const m of pick(/he_vs_crossproduct_slope/)) place(slide("Haseman-Elston h2 vs cross-product slope", m.caption), F(m), 0.4, Y0, 12.5, H);
+
+SEC("Estimators and relatedness matrices");
+for (const m of pick(/greml_vs_he/)) place(slide("GREML vs Haseman-Elston, per relatedness matrix", m.caption), F(m), 0.4, Y0, 12.5, H);
+for (const m of pick(/matrix_vs_grm/)) place(slide("GREML with PC-Relate and Weir-Goudet vs GRM", m.caption), F(m), 0.4, Y0, 12.5, H);
+
+pres.writeFile({ fileName: OUT }).then(() => console.log("wrote", OUT));
