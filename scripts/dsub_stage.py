@@ -105,7 +105,15 @@ def unmet_in_mirror(cfg, needs):
     import dataclasses
     from aoucov.manifest import stage_status
     from aoucov.store import GcsStore
-    m = dataclasses.replace(cfg, root=mirror(cfg))
+    import glob
+    roots = {}   # every run's local root -> its mirror, for stages that live in another run ({parent_root})
+    for f in glob.glob(os.path.join(os.environ.get("AOUCOV_RUNS") or os.path.join(REPO, "runs"), "*.json")):
+        c = load_run(f)
+        if c.params.get("mirror") and not c.root.startswith("gs://"):
+            roots[os.path.expanduser(c.root)] = mirror(c)
+    params = {k: roots.get(os.path.expanduser(v).rstrip("/"), v) if isinstance(v, str) else v
+              for k, v in cfg.params.items()}
+    m = dataclasses.replace(cfg, root=mirror(cfg), params=params)
     out = {}
     for st in needs:
         miss = stage_status(m, st, store=GcsStore()).missing
