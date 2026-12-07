@@ -1,6 +1,6 @@
 #!/bin/bash
 # Batch task for scripts/dsub_stage.py: pull a run's inputs from its mirror, run one notebook, push results back.
-# Env: RUN NB CODE_GS STATUS_GS PULL PUSH WAIT_FOR WAIT_HOURS BIN_GS AOUCOV_GIT_SHA
+# Env: RUN NB NB_LOCAL NB_GS CODE_GS STATUS_GS PULL PUSH WAIT_FOR WAIT_HOURS BIN_GS AOUCOV_GIT_SHA
 set -uo pipefail
 export HOME=${JOB_HOME:-/mnt/data/home}
 mkdir -p "$HOME/bin" "$HOME/aucov_runs" "$HOME/repo"
@@ -24,15 +24,20 @@ if [ -n "${BIN_GS:-}" ]; then gcloud storage cp "$BIN_GS/*" "$HOME/bin/" && chmo
 # PULL / PUSH: space-separated "gs://src|local_dest" pairs; a missing source is skipped (require_ready decides)
 for p in $PULL; do
   src=${p%%|*}; dst=${p#*|}; dst=${dst/#\~/$HOME}; mkdir -p "$dst"
-  gcloud storage rsync -r "$src" "$dst" >/dev/null 2>&1 && echo "pulled $src" || echo "not in bucket: $src"
+  gcloud storage rsync -r "$src" "$dst" >/dev/null 2>"$HOME/pull.err" && echo "pulled $src" || { echo "pull failed: $src"; tail -3 "$HOME/pull.err"; }
 done
 
 cd "$HOME/repo"
+python3 -m aoucov --run "$RUN" status 2>&1 | head -40
 python3 -m aoucov --run "$RUN" nb "$NB" --force
 rc=$?
 for p in $PUSH; do
   src=${p%%|*}; src=${src/#\~/$HOME}; dst=${p#*|}
   if [ -d "$src" ]; then gcloud storage rsync -r "$src" "$dst"; elif [ -f "$src" ]; then gcloud storage cp "$src" "$dst"; fi
 done
+nb=${NB_LOCAL/#\~/$HOME}   # a failed notebook goes under the tag, never over the mirror's good copy
+if [ -f "$nb" ]; then
+  if [ $rc -eq 0 ]; then gcloud storage cp "$nb" "$NB_GS"; else gcloud storage cp "$nb" "$STATUS_GS/$RUN.$NB.ipynb"; fi
+fi
 if [ $rc -eq 0 ]; then mark done ok; else mark failed "exit $rc"; fi
 exit $rc

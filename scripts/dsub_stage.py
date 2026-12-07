@@ -94,11 +94,24 @@ def job_env(cfg, nb, reads):
             d = stage_dir(cfg, st)
             pull.append(f"{mirror(cfg, d)}|{home_path(cfg, d)}")
     push = [f"{home_path(cfg, d)}|{mirror(cfg, d)}"
-            for d in sorted({f"report/{nb}", f"report/{nb.removeprefix('report_')}", f"notebooks/{nb}.ipynb"})]
+            for d in sorted({f"report/{nb}", f"report/{nb.removeprefix('report_')}"})]
     if nb in cfg.stages:
         d = stage_dir(cfg, nb)
         push.insert(0, f"{home_path(cfg, d)}|{mirror(cfg, d)}")
     return pull, push
+
+
+def unmet_in_mirror(cfg, needs):
+    import dataclasses
+    from aoucov.manifest import stage_status
+    from aoucov.store import GcsStore
+    m = dataclasses.replace(cfg, root=mirror(cfg))
+    out = {}
+    for st in needs:
+        miss = stage_status(m, st, store=GcsStore()).missing
+        if miss:
+            out[st] = f"{len(miss)} missing, e.g. {miss[0]}"
+    return out
 
 
 def patch_dsub(tag):
@@ -153,11 +166,18 @@ def submit(a):
             waits = " ".join(f"{x}.{y}" for x, y in jobs if y != REPORT_NB)
             n = 0
         else:
-            pull, push = job_env(cfg, nb, READS.get(nb, list(cfg.stages[nb].needs) if nb in cfg.stages else []))
+            needs = list(cfg.stages[nb].needs) if nb in cfg.stages else []
+            pull, push = job_env(cfg, nb, list(dict.fromkeys(needs + READS.get(nb, []))))
+            if not a.no_check:
+                unmet = unmet_in_mirror(cfg, needs)
+                if unmet:
+                    raise SystemExit(f"{r}/{nb}: not complete in {mirror(cfg)}: {unmet}\n"
+                                     f"  sync first: python -m aoucov --run {r} sync")
             waits = ""
             n = n_people(cfg) if not a.dry_run else 10000
         mt = a.machine or machine(nb, n)
-        plan.append(dict(run=r, nb=nb, machine=mt, n=n, pull=pull, push=push, wait=waits))
+        plan.append(dict(run=r, nb=nb, machine=mt, n=n, pull=pull, push=push, wait=waits,
+                         nb_local=home_path(cfg, f"notebooks/{nb}.ipynb"), nb_gs=mirror(cfg, f"notebooks/{nb}.ipynb")))
 
     print(f"tag {tag}  code {sha[:8]}  logs {prefix}/logs")
     for p in plan:
@@ -188,6 +208,7 @@ def submit(a):
             "--env", f"PUSH={' '.join(p['push'])}", "--env", f"WAIT_FOR={p['wait']}",
             "--env", f"WAIT_HOURS={a.wait_hours}", "--env", f"BIN_GS={bin_gs if p['nb'] == 'greml' else ''}",
             "--env", f"AOUCOV_GIT_SHA={sha}",
+            "--env", f"NB_LOCAL={p['nb_local']}", "--env", f"NB_GS={p['nb_gs']}",
             "--script", os.path.join(REPO, "scripts", "dsub_stage_job.sh")]
         out = subprocess.run(cmd, capture_output=True, text=True)
         if out.returncode:
@@ -275,6 +296,7 @@ def main():
     s.add_argument("--wait-hours", type=int, default=36)
     s.add_argument("--tag")
     s.add_argument("--dry-run", action="store_true")
+    s.add_argument("--no-check", action="store_true", help="skip the check that needed stages are complete in the mirror")
     t = sub.add_parser("status")
     t.add_argument("--tag")
     t.add_argument("--runs", nargs="*", default=[])
