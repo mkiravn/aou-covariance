@@ -118,8 +118,24 @@ for (const m of pick(/fit_coefficients/)) place(slide(`Slope and intercept: ${m.
 SEC("GREML h2", ["GREML (GCTA): likelihood fit of h2 to the whole relatedness matrix", "Uses the diagonal and all pairs at once", "Run per population, per trait, per matrix"]);
 for (const m of pick(/h2_by_trait/)) place(slide("GREML h2 by trait and population", m.caption), F(m), 0.4, Y0, 12.5, H);
 
-SEC("HE h2 vs cross-product slope", ["Haseman–Elston (HE-CP): regress pair products on relatedness, off-diagonal only", "Should equal our slope — a consistency check of our pipeline"]);
+SEC("HE h2 vs cross-product slope", ["Haseman–Elston (HE-CP): regress pair products on relatedness, off-diagonal only", "Same regression as our slope, but on different people, pairs and scaling (next slides)"]);
 for (const m of pick(/he_vs_crossproduct_slope/)) place(slide("Haseman-Elston h2 vs cross-product slope", m.caption), F(m), 0.4, Y0, 12.5, H);
+{
+  const s = slide("Cross-product slope vs HE-CP (GCTA): what differs");
+  const H_ = (t) => ({ text: t, options: { bold: true, fill: { color: "E8EEF4" } } });
+  const rows = [
+    [H_(""), H_("Cross-product slope (kin_pheno_cov)"), H_("HE-CP (greml → GCTA --HEreg)")],
+    ["Model", "y_i y_j = intercept + slope · a_ij, least squares", "same regression, off-diagonal pairs (HE-CP); h2 = V(G)/Vp"],
+    ["People", "everyone in the set", "unrelated subset: greedy drop until no pair has GRM ≥ 0.05"],
+    ["Pairs", "all pairs, or pairs with GRM < 0.05 (people with relatives keep their other pairs)", "all pairs among the kept people"],
+    ["Phenotype", "covariate-residualised Y, used as is (slope = h2 · Var(y) if Var(y) ≠ 1)", "same Y file; GCTA scales to Vp (our built-in HE-CP standardises Y)"],
+    ["Matrix", "as built, plus normalised a_ij / √(a_ii a_jj)", "subset of the raw matrix, re-written as a GCTA .grm (raw only)"],
+    ["Uncertainty", "delete-block jackknife over random blocks of people", "GCTA's reported SE"],
+  ];
+  s.addTable(rows, { x: 0.5, y: 1.1, w: 12.3, colW: [1.7, 5.3, 5.3], fontSize: 14, color: "333333", border: { type: "solid", pt: 0.5, color: "BBBBBB" }, valign: "middle" });
+  s.addText("Same people + same pairs + unit-variance y → identical. In the data: HE-CP vs slope (GRM < 0.05) r² 0.93 for GRM and Weir-Goudet; vs all pairs 0.57–0.61, relatives pull the slope up.",
+    { x: 0.5, y: 6.4, w: 12.3, h: 0.9, fontSize: 14, color: "555555", isTextBox: true, valign: "top" });
+}
 
 SEC("Estimators and relatedness matrices", ["Compared estimators: GREML vs HE", "Compared matrices against each other for each estimator", "Asks: does the choice of matrix or of method change h2?"]);
 for (const m of pick(/greml_vs_he/)) place(slide("GREML vs Haseman-Elston, per relatedness matrix", m.caption), F(m), 0.4, Y0, 12.5, H);
@@ -130,10 +146,6 @@ for (const m of pick(/matrix_vs_grm_slope/)) {
 }
 for (const [f, t] of [["r2_dots.png", "r² between h2 estimates: dot plot"], ["r2_heat.png", "r² between h2 estimates: heatmap"]])
   if (fs.existsSync(path.join(DIR, f))) place(slide(t, "r² across run × trait (n = 50–56), read from the report’s pairs grids and comparison plots"), path.join(DIR, f), 0.4, Y0, 12.5, H);
-SEC("Why HE and the slope can differ", ["HE-CP (GCTA) regresses on the unrelated subset’s matrix, re-standardised by GCTA; our slope uses the pipeline’s own pairs and phenotype scaling",
-  "Different pairs: HE is fit in unrelated people only; ‘all pairs’ slope keeps relatives, whose shared environment raises the slope",
-  "Different weighting: a few close pairs or extreme diagonals pull a least-squares slope; GCTA standardises differently",
-  "Phenotype scaling and covariates: residualised inside GCTA vs before pairing"], "Why HE and the slope can differ");
 for (const m of pick(/matrix_vs_grm(\.|_he)/)) place(slide(`Relatedness matrices against each other: ${/_he_cp/.test(m.file) ? "HE-CP" : /_slope/.test(m.file) ? "slope" : "GREML"}`, m.caption), F(m), 0.4, Y0, 12.5, H);
 
 pres.writeFile({ fileName: OUT }).then(() => console.log("wrote", OUT));
