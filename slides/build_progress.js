@@ -86,7 +86,10 @@ for (const m of pick(/binned_by_ibd/)) place(slide(`IBD vs GRM, PC-Relate, Weir-
 if (fs.existsSync(path.join(DIR, "ibd_scale.png")))
   place(slide("IBD vs PC-Relate scale on close relatives", "Mean IBD and PC-Relate relatedness of 3rd-, 2nd-, 1st-degree pairs (degree by PC-Relate, 21+ pairs); dotted: equal scale; dashed: chb_chs before the iLASH masking fix; yri, lwk: no degree with 21+ pairs"), path.join(DIR, "ibd_scale.png"), 0.4, Y0, 12.5, H);
 
-for (const m of pick(/relatedness_hist/)) place(slide("Pairs per unit relatedness, every matrix", "Pairs per bin ÷ bin width (bins differ in width); bins with 21+ pairs, max over traits; IBD: pairs with no segments not shown"), F(m), 0.4, Y0, 12.5, H);
+for (const m of pick(/relatedness_hist/)) {
+  const pf = path.join(DIR, "relatedness_hist_paired.png");   // columns re-ordered, raw beside norm
+  place(slide("Pairs per unit relatedness, every matrix", "Pairs per bin ÷ bin width (bins differ in width); bins with 21+ pairs, max over traits; IBD: pairs with no segments not shown"), fs.existsSync(pf) ? pf : F(m), 0.4, Y0, 12.5, H);
+}
 
 SEC("Phenotypic covariance on IBD", ["For each pair: product of their trait values (adjusted for covariates and PCs)", "Averaged within IBD bins → phenotypic covariance against relatedness", "Bins with 20 or fewer pairs hidden (AoU rule)"], "Phenotypic covariance on IBD");
 for (const m of pick(/ibd_binned_covariance\.png$/)) {
