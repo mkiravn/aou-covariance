@@ -13,7 +13,7 @@ RUNS = ["chb_chs", "stu_itu_beb", "pjl", "yri", "lwk", "asw_10k", "mxl", "asw", 
 # (section, stage, figure glob, per run?)
 SECTIONS = [
     ("1. Sample sets", [("pop_gates", "kept_by_population", False)]),
-    ("2. iLASH relatives", [("ilash_relatives", "relatives_by_group", False), ("ilash_relatives", "ibd_partners", False)]),
+    ("2. iLASH relatives", [("ilash_relatives", "relatives_by_group", False), ("ilash_relatives", "ibd_partners", False), ("ibd_pileup", "ibd_pileup", False)]),
     ("3. IBD vs other relatedness estimators", [("ibd_vs_kinship", "binned_by_ibd", True), ("greml_across_pops", "relatedness_hist", False)]),
     ("4. Phenotypic covariance on IBD", [("pheno_cov_ibd", "ibd_binned_covariance", True), ("pheno_cov_ibd", "ibd_binned_covariance_bulk", True), ("pheno_cov_ibd", "ibd_bin_counts", True)]),
     ("5. Phenotypic covariance on GRM, PC-Relate, Weir-Goudet", [("pheno_cov_ibd|kin_pheno_cov", "binned_covariance_*", True)]),
