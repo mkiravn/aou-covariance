@@ -21,7 +21,9 @@
       "acaf_pfile_gs": "gs://vwb-aou-datasets-controlled/v9/wgs/short_read/snpindel/acaf_threshold/pgen/acaf_threshold.chr{chr}",
       "phased_vcf": "~/workspace/cdrv9/vwb-aou-datasets-controlled-v9/v9/wgs/short_read/snpindel/aux/phasing/chr{chr}.aou.v9.phased.filtered.vcf.bgz",
       "genetic_map": "https://bochet.gcc.biostat.washington.edu/beagle/genetic_maps/plink.GRCh38.map.zip",
-      "phased_vcf_gs": "gs://vwb-aou-datasets-controlled/v9/wgs/short_read/snpindel/aux/phasing/chr{chr}.aou.v9.phased.filtered.vcf.bgz"
+      "phased_vcf_gs": "gs://vwb-aou-datasets-controlled/v9/wgs/short_read/snpindel/aux/phasing/chr{chr}.aou.v9.phased.filtered.vcf.bgz",
+      "zip3_table": "~/aucov_runs/shared/zip3/person_zip3.tsv",
+      "zip3_centroids": "resources/zip3_centroids.tsv"
     },
     "tools": {
       "plink2": "~/bin/plink2",
@@ -210,6 +212,14 @@
       "pattern": "estimates.tsv",
       "needs": [
         "phenotypes",
+        "grm_shards"
+      ]
+    },
+    "geo_cov": {
+      "description": "zip3 geography (centroid inner product, distance kernel) on kinship per estimator: slope, intercept, r2; binned means",
+      "dir": "geo_cov",
+      "pattern": "estimates.tsv",
+      "needs": [
         "grm_shards"
       ]
     },

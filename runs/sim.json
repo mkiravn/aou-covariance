@@ -18,7 +18,9 @@
       "hm3_rsids": ".sim/inputs/reference/w_hm3_sim.snplist",
       "ref_pvar_rsid": ".sim/inputs/reference/1kg_sim_rs.pvar",
       "phased_vcf": ".sim/inputs/phased/chr{chr}.phased.vcf.bgz",
-      "genetic_map": "https://bochet.gcc.biostat.washington.edu/beagle/genetic_maps/plink.GRCh38.map.zip"
+      "genetic_map": "https://bochet.gcc.biostat.washington.edu/beagle/genetic_maps/plink.GRCh38.map.zip",
+      "zip3_table": ".sim/inputs/zip3/person_zip3.tsv",
+      "zip3_centroids": "resources/zip3_centroids.tsv"
     },
     "tools": {
       "plink2": ".tools/bin/plink2",
@@ -184,6 +186,14 @@
       "pattern": "estimates.tsv",
       "needs": [
         "phenotypes",
+        "grm_shards"
+      ]
+    },
+    "geo_cov": {
+      "description": "zip3 geography (centroid inner product, distance kernel) on kinship per estimator: slope, intercept, r2; binned means",
+      "dir": "geo_cov",
+      "pattern": "estimates.tsv",
+      "needs": [
         "grm_shards"
       ]
     },

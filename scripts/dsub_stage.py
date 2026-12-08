@@ -34,7 +34,9 @@ READS = {   # stages each notebook reads (optional ones skipped when absent)
     "kin_pheno_cov": ["grm_shards", "phenotypes", "pcrelate", "weir_goudet"],
     "pheno_cov_ibd": ["grm_shards", "phenotypes", "pcrelate", "weir_goudet", "ilash"],
     "greml": ["grm_shards", "phenotypes", "pcrelate", "weir_goudet", "ilash"],
+    "geo_cov": ["grm_shards", "pcrelate", "weir_goudet"],
 }
+SHARED = {"geo_cov": ["zip3_table"]}   # run inputs copied from <mirror>/../shared/<dir> (zip3_pull uploads them)
 IMAGE = "gcr.io/deeplearning-platform-release/base-cpu"
 TAG_FILE = os.path.expanduser("~/.aoucov_dsub_last_tag")
 
@@ -80,7 +82,7 @@ def highmem(gb, min_cpu=2):
 
 def machine(nb, n):
     pairs = n * (n - 1) / 2
-    if nb in ("kin_pheno_cov", "pheno_cov_ibd"):   # ~6 float32 pair arrays + int64 indices + float64 temporaries
+    if nb in ("kin_pheno_cov", "pheno_cov_ibd", "geo_cov"):   # ~6 float32 pair arrays + int64 indices + float64 temporaries
         return highmem(1.5 * 200 * pairs / 1e9 + 4)
     if nb == "greml":   # ~16 dense n x n float64 at once; BLAS-bound, so cores too
         return highmem(1.5 * 16 * 8 * n * n / 1e9 + 4, min_cpu=16 if n > 5000 else 4)
@@ -93,6 +95,9 @@ def job_env(cfg, nb, reads):
         if st in cfg.stages and not cfg.stages[st].dir.startswith("gs://"):
             d = stage_dir(cfg, st)
             pull.append(f"{mirror(cfg, d)}|{home_path(cfg, d)}")
+    for k in SHARED.get(nb, []):
+        d = os.path.dirname(os.path.expanduser(cfg.input(k)))
+        pull.append(f"{mirror(cfg).rsplit('/', 1)[0]}/shared/{os.path.basename(d)}|~{d[len(os.path.expanduser('~')):]}")
     push = [f"{home_path(cfg, d)}|{mirror(cfg, d)}"
             for d in sorted({f"report/{nb}", f"report/{nb.removeprefix('report_')}"})]
     if nb in cfg.stages:
