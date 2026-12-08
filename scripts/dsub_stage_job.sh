@@ -11,7 +11,7 @@ mark running "$(hostname)"
 if [ -n "${WAIT_FOR:-}" ]; then
   end=$(( $(date +%s) + ${WAIT_HOURS:-36} * 3600 ))
   for w in $WAIT_FOR; do
-    until gcloud storage ls "$STATUS_GS/$w.done" "$STATUS_GS/$w.failed" >/dev/null 2>&1; do
+    until gcloud storage ls "$STATUS_GS/$w.done" >/dev/null 2>&1 || gcloud storage ls "$STATUS_GS/$w.failed" >/dev/null 2>&1; do
       [ "$(date +%s)" -gt "$end" ] && { echo "gave up waiting for $w"; break; }
       sleep 60
     done
