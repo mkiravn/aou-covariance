@@ -125,6 +125,8 @@ for (const m of pick(/matrix_vs_grm_slope/)) {
   place(slide(`Raw matrices against each other: ${lab}`, "one point per run × trait; line: y = x; upper: r²"), gridBlock(F(m), "raw"), 0.4, Y0, 12.5, H);
   place(slide(`Normalised matrices against each other: ${lab}`, "a_ij / √(a_ii · a_jj); one point per run × trait; line: y = x; upper: r²"), gridBlock(F(m), "norm"), 0.4, Y0, 12.5, H);
 }
+for (const [f, t] of [["r2_dots.png", "r² between h2 estimates: dot plot"], ["r2_heat.png", "r² between h2 estimates: heatmap"]])
+  if (fs.existsSync(path.join(DIR, f))) place(slide(t, "r² across run × trait (n = 50–56), read from the report’s pairs grids and comparison plots"), path.join(DIR, f), 0.4, Y0, 12.5, H);
 SEC("Why HE and the slope can differ", ["HE-CP (GCTA) regresses on the unrelated subset’s matrix, re-standardised by GCTA; our slope uses the pipeline’s own pairs and phenotype scaling",
   "Different pairs: HE is fit in unrelated people only; ‘all pairs’ slope keeps relatives, whose shared environment raises the slope",
   "Different weighting: a few close pairs or extreme diagonals pull a least-squares slope; GCTA standardises differently",
