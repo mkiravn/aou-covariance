@@ -21,7 +21,7 @@ SECTIONS = [
     ("7. GREML h2", [("greml_across_pops", "h2_by_trait", False)]),
     ("8. HE h2 vs cross-product slope", [("greml_across_pops", "he_vs_crossproduct_slope", False)]),
     ("9. Estimators and relatedness matrices", [("greml_across_pops", "greml_vs_he", False), ("greml_across_pops", "matrix_vs_grm*", False)]),
-    ("10. Geography (zip3) vs relatedness", [("geo_cov", "geo_binned", True), ("geo_cov", "geo_fit_coefficients", True)]),
+    ("10. Geography (zip3) vs relatedness", [("geo_cov", "geo_binned", True), ("geo_cov", "geo_fit_coefficients", True), ("geo_cov", "ses_binned", True), ("geo_cov", "ses_fit_coefficients", True)]),
 ]
 
 
