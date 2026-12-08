@@ -67,6 +67,8 @@ for (const m of pick(/ibd_binned_covariance\.png$/)) {
 }
 
 SEC("Phenotypic covariance on GRM, PC-Relate, Weir-Goudet");
+if (fs.existsSync(path.join(DIR, "diagonals.png")))
+  place(slide("Relatedness-matrix diagonals", "Mean (dot) and min–max (line) of a_ii per matrix; none ≤ 0. GRM and Weir-Goudet run high in even_10k and uniform_10k (ancestry structure), PC-Relate stays at ~1; normalising by √(a_ii·a_jj) should matter only there"), path.join(DIR, "diagonals.png"), 0.4, Y0, 12.5, H);
 for (const m of pick(/binned_covariance_(bulk|full)/))
   place(slide(`Phenotypic covariance on relatedness${/bulk/.test(m.file) ? ", bulk" : ""}: ${m.group}`, m.caption), F(m), 0.4, Y0, 12.5, H);
 
