@@ -318,7 +318,7 @@ def main():
     k.add_argument("--image", default=IMAGE)
     u = sub.add_parser("pull")
     u.add_argument("--runs", nargs="+", required=True)
-    u.add_argument("--dirs", nargs="+", default=["kin_pheno_cov", "pheno_cov_ibd", "greml", "report", "notebooks"])
+    u.add_argument("--dirs", nargs="+", default=["kin_pheno_cov", "pheno_cov_ibd", "greml", "geo_cov", "report", "notebooks"])
     a = p.parse_args()
     return {"submit": submit, "status": status, "pull": pull, "smoke": smoke}[a.cmd](a)
 
