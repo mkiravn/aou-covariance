@@ -71,6 +71,8 @@ for (const m of pick(/ibd_binned_covariance\.png$/)) {
   place(slide(`Phenotypic covariance on IBD: ${m.group}`, m.caption), F(m), 0.4, Y0, 12.5, H);
   const z = M.find((q) => q.group === m.group && /ibd_binned_covariance_bulk/.test(q.file));
   if (z) place(slide(`Phenotypic covariance on IBD, IBD < 0.02: ${m.group}`, z.caption), F(z), 0.4, Y0, 12.5, H);
+  const n = M.find((q) => q.group === m.group && /ibd_bin_counts/.test(q.file));
+  if (n) place(slide(`Pairs per IBD bin: ${m.group}`, n.caption), F(n), 0.4, Y0, 12.5, H);
 }
 
 SEC("Phenotypic covariance on GRM, PC-Relate, Weir-Goudet", ["Same pairwise covariance, binned by each genotype matrix", "Raw and normalised: a_ij / √(a_ii · a_jj), so every person’s self-relatedness is 1", "Normalising removes inflation of the diagonal (inbreeding, ancestry structure)"]);
