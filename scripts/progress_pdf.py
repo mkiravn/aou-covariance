@@ -15,12 +15,12 @@ SECTIONS = [
     ("1. Sample sets", [("pop_gates", "kept_by_population", False)]),
     ("2. iLASH relatives", [("ilash_relatives", "relatives_by_group", False), ("ilash_relatives", "ibd_partners", False)]),
     ("3. IBD vs other relatedness estimators", [("ibd_vs_kinship", "binned_by_ibd", True)]),
-    ("4. Phenotypic covariance on IBD", [("pheno_cov_ibd", "ibd_binned_covariance", True), ("pheno_cov_ibd", "ibd_binned_covariance_bulk", True)]),
+    ("4. Phenotypic covariance on IBD", [("pheno_cov_ibd", "ibd_binned_covariance", True), ("pheno_cov_ibd", "ibd_binned_covariance_bulk", True), ("pheno_cov_ibd", "ibd_bin_counts", True)]),
     ("5. Phenotypic covariance on GRM, PC-Relate, Weir-Goudet", [("pheno_cov_ibd|kin_pheno_cov", "binned_covariance_*", True)]),
     ("6. Slope coefficients", [("pheno_cov_ibd|kin_pheno_cov", "fit_coefficients", True)]),
     ("7. GREML h2", [("greml_across_pops", "h2_by_trait", False)]),
     ("8. HE h2 vs cross-product slope", [("greml_across_pops", "he_vs_crossproduct_slope", False)]),
-    ("9. Estimators and relatedness matrices", [("greml_across_pops", "greml_vs_he", False), ("greml_across_pops", "matrix_vs_grm", False)]),
+    ("9. Estimators and relatedness matrices", [("greml_across_pops", "greml_vs_he", False), ("greml_across_pops", "matrix_vs_grm*", False)]),
 ]
 
 

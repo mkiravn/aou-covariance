@@ -84,6 +84,6 @@ for (const m of pick(/he_vs_crossproduct_slope/)) place(slide("Haseman-Elston h2
 
 SEC("Estimators and relatedness matrices");
 for (const m of pick(/greml_vs_he/)) place(slide("GREML vs Haseman-Elston, per relatedness matrix", m.caption), F(m), 0.4, Y0, 12.5, H);
-for (const m of pick(/matrix_vs_grm/)) place(slide("GREML with PC-Relate and Weir-Goudet vs GRM", m.caption), F(m), 0.4, Y0, 12.5, H);
+for (const m of pick(/matrix_vs_grm/)) place(slide(`Relatedness matrices against each other: ${/_he_cp/.test(m.file) ? "HE-CP" : /_slope/.test(m.file) ? "slope" : "GREML"}`, m.caption), F(m), 0.4, Y0, 12.5, H);
 
 pres.writeFile({ fileName: OUT }).then(() => console.log("wrote", OUT));
