@@ -9,7 +9,7 @@ from matplotlib.backends.backend_pdf import PdfPages
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from aoucov import load_run
 
-RUNS = ["chb_chs", "stu_itu_beb", "pjl", "yri", "lwk", "asw_10k", "mxl", "asw", "even_10k", "uniform_10k"]
+RUNS = ["chb_chs", "stu_itu_beb", "pjl", "yri", "lwk", "asw_10k", "mxl", "asw", "even_10k", "uniform_10k", "ceu_gbr_10k"]
 # (section, stage, figure glob, per run?)
 SECTIONS = [
     ("1. Sample sets", [("pop_gates", "kept_by_population", False)]),

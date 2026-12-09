@@ -302,7 +302,7 @@ def main():
     s.add_argument("--nbs", nargs="*", default=[])
     s.add_argument("--report", action="store_true", help=f"also {REPORT_NB}, after the rest")
     s.add_argument("--report-runs", nargs="*", default=["chb_chs", "yri", "lwk", "stu_itu_beb", "pjl",
-                                                         "asw_10k", "even_10k", "uniform_10k"])
+                                                         "asw_10k", "even_10k", "uniform_10k", "ceu_gbr_10k"])
     s.add_argument("--machine", help="override the per-stage machine type")
     s.add_argument("--disk", type=int, default=100)
     s.add_argument("--image", default=IMAGE)
