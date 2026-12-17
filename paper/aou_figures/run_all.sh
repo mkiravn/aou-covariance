@@ -1,0 +1,34 @@
+#!/bin/bash
+# All of Us paper figures, from the merged cross-product tables to the PDFs.
+#   bash paper/aou_figures/run_all.sh            # on the Workbench VM, from the repo root
+# Steps: 11c_slide_panels (all traits) -> tables/ -> figS_empirical_aou_* -> paper_figure_data/ -> figED_empirical_aou_*
+set -euo pipefail
+HERE=$(cd "$(dirname "$0")" && pwd); REPO=$(cd "$HERE/../.." && pwd)
+export AOU_FIG_DIR=${AOU_FIG_DIR:-$HOME/aou_paper_figures}
+mkdir -p "$AOU_FIG_DIR"/{tables,paper_figures,paper_figure_data}
+
+# 1. 11c on a copy: every trait, output here, no deck font needed (it only affects the slide PNGs, not tables/)
+NB="$AOU_FIG_DIR/11c_slide_panels_all.ipynb"
+python - "$REPO/notebooks/11c_slide_panels.ipynb" "$NB" <<'PY'
+import json, os, re, sys
+nb = json.load(open(sys.argv[1]))
+sets = {"ALL_TRAITS": "True", "REQUIRE_TENORITE": "False", "OUT_DIR": repr(os.environ["AOU_FIG_DIR"] + "/11c")}
+done = set()
+for c in nb["cells"]:
+    src = "".join(c["source"])
+    for k, v in sets.items():
+        src, n = re.subn(rf"^{k}(\s*)=.*$", rf"{k}\g<1>= {v}", src, count=1, flags=re.M)
+        done |= {k} if n else set()
+    c["source"] = src.splitlines(True)
+assert done == set(sets), f"11c settings not found: {set(sets) - done}"
+json.dump(nb, open(sys.argv[2], "w"), indent=1)
+PY
+(cd "$AOU_FIG_DIR" && jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 "$NB")
+cp "$AOU_FIG_DIR"/11c/tables/*.csv "$AOU_FIG_DIR/tables/"
+
+# 2-4. figures (R: ggplot2 patchwork dplyr readr showtext)
+cd "$HERE"
+Rscript make_aou_paper_figures.R
+python export_aou_figure_data.py
+Rscript make_aou_ed_figures.R
+ls -l "$AOU_FIG_DIR/paper_figures"
