@@ -19,7 +19,7 @@ LABEL_FRAC <- 0.7   # points at x < LABEL_X sit in the lower 70% of the row's y 
 LABEL_X <- 0.3
 COL_ZERO <- "#bfbfbf"; COL_H2 <- "#737373"; COL_LOESS <- "#9e9e9e"; COL_FS <- "#e69f00"
 lw <- function(pt) pt / .pt * 72.27 / 96
-LW_S <- 1.5
+LW_S <- 3.6   # as the UKB ED figures (make_nat_ed_figures.R LW)
 
 traits <- read_csv(file.path(DATA, "aou_traits.csv"), show_col_types = FALSE) |>
   mutate(trait_group = ifelse(grepl("^Platelets", trait_group), "Platelets, liver, kidney and cardiovascular", trait_group))
@@ -72,12 +72,13 @@ row_ylim <- function(D) {
 panel <- function(tr, d, row, ylim) {
   ggplot() +
     geom_hline(yintercept = 0, colour = COL_ZERO, linewidth = lw(0.4)) +
-    geom_abline(slope = d$h2, intercept = 0, colour = COL_H2, linetype = "22", linewidth = lw(0.6 * LW_S)) +
     geom_linerange(data = d$p, aes(x, ymin = y - se, ymax = y + se), colour = row$light, linewidth = lw(0.6)) +
-    geom_line(data = d$lg, aes(x, y), na.rm = TRUE, colour = COL_LOESS, linewidth = lw(0.45 * LW_S)) +
     geom_point(data = d$b, aes(x, y), shape = 21, fill = "white", colour = row$dark, size = 0.85, stroke = 0.3) +
     geom_point(data = d$po, aes(x, y), shape = 17, colour = row$dark, size = 1.2, stroke = 0) +
-    geom_line(data = d$fs, aes(x, y, group = segment), colour = COL_FS, linewidth = lw(0.7 * LW_S)) +   # on top of the points, as in the UKB figures
+    # fit lines over the points, as in the UKB ED figures
+    geom_abline(slope = d$h2, intercept = 0, colour = COL_H2, linetype = "22", linewidth = lw(0.6 * LW_S)) +
+    geom_line(data = d$lg, aes(x, y), na.rm = TRUE, colour = COL_LOESS, linewidth = lw(0.45 * LW_S)) +
+    geom_line(data = d$fs, aes(x, y, group = segment), colour = COL_FS, linewidth = lw(0.7 * LW_S)) +
     annotate("text", x = -0.01, y = ylim[2] - 0.02 * diff(ylim), hjust = 0, vjust = 1, parse = TRUE,
              family = FONT, size = BASE * 0.8 / .pt, colour = "grey25",
              label = sprintf("hat(h)[Unrel]^2 == '%s'", sub("^-(0\\.00)$", "\\1", sprintf("%.2f", d$h2)))) +
