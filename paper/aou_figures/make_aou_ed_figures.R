@@ -32,9 +32,9 @@ SHORT <- c("Body mass index (BMI)" = "BMI", "Hip circumference" = "Hip circumfer
   "Mean corpuscular haemoglobin (MCH)" = "MCH", "Mean corpuscular haemoglobin concentration (MCHC)" = "MCHC",
   "Mean corpuscular volume (MCV)" = "MCV", "Red blood cell count" = "RBC count",
   "Alanine aminotransferase (ALT)" = "ALT", "Diastolic blood pressure" = "Diastolic BP",
-  "Systolic blood pressure" = "Systolic BP", "Alcohol use (AUDIT-C)" = "AUDIT-C",
-  "Everyday discrimination (EDS)" = "Discrimination (EDS)", "Loneliness score" = "Loneliness",
-  "Perceived stress (PSS)" = "Perceived stress", "Social support score" = "Social support")
+  "Systolic blood pressure" = "Systolic BP", "Alcohol use (AUDIT-C)" = "Alcohol use\n(AUDIT-C)",
+  "Everyday discrimination (EDS)" = "Everyday\ndiscrimination (EDS)", "Loneliness score" = "Loneliness score",
+  "Perceived stress (PSS)" = "Perceived stress\n(PSS)", "Social support score" = "Social support\nscore")
 short <- function(t) if (t %in% names(SHORT)) SHORT[[t]] else t
 
 BLUE <- c("#0072b2", "#7fbfe8"); PINK <- c("#cc79a7", "#f2bfdd"); GREEN <- c("#009e73", "#80d9be")
@@ -75,9 +75,9 @@ panel <- function(tr, d, row, ylim) {
     geom_abline(slope = d$h2, intercept = 0, colour = COL_H2, linetype = "22", linewidth = lw(0.6 * LW_S)) +
     geom_linerange(data = d$p, aes(x, ymin = y - se, ymax = y + se), colour = row$light, linewidth = lw(0.6)) +
     geom_line(data = d$lg, aes(x, y), na.rm = TRUE, colour = COL_LOESS, linewidth = lw(0.45 * LW_S)) +
-    geom_line(data = d$fs, aes(x, y, group = segment), colour = COL_FS, linewidth = lw(0.7 * LW_S)) +
     geom_point(data = d$b, aes(x, y), shape = 21, fill = "white", colour = row$dark, size = 0.85, stroke = 0.3) +
     geom_point(data = d$po, aes(x, y), shape = 17, colour = row$dark, size = 1.2, stroke = 0) +
+    geom_line(data = d$fs, aes(x, y, group = segment), colour = COL_FS, linewidth = lw(0.7 * LW_S)) +   # on top of the points, as in the UKB figures
     annotate("text", x = -0.01, y = ylim[2] - 0.02 * diff(ylim), hjust = 0, vjust = 1, parse = TRUE,
              family = FONT, size = BASE * 0.8 / .pt, colour = "grey25",
              label = sprintf("hat(h)[Unrel]^2 == '%s'", sub("^-(0\\.00)$", "\\1", sprintf("%.2f", d$h2)))) +
