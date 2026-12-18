@@ -7,6 +7,12 @@ HERE=$(cd "$(dirname "$0")" && pwd); REPO=$(cd "$HERE/../.." && pwd)
 export AOU_FIG_DIR=${AOU_FIG_DIR:-$HOME/aou_paper_figures}
 mkdir -p "$AOU_FIG_DIR"/{tables,paper_figures,paper_figure_data}
 
+# 0. inputs: the merged tables 08_accumulate wrote; fetched from the bucket if this VM doesn't have them
+WORK=$HOME/grm_pheno_cov_1kg_eur
+GS=gs://cloned-shared-env-pilot-wb-swift-sprout-7231/phenotypic_covariance_v9/1kg_eur/06_crossproducts
+mkdir -p "$WORK"
+ls "$WORK"/*_merged.jk.tsv >/dev/null 2>&1 || gcloud storage cp "$GS/*_merged.full.tsv" "$GS/*_merged.jk.tsv" "$GS/bins_wide.txt" "$WORK/"
+
 # 1. 11c on a copy: every trait, output here, no deck font needed (it only affects the slide PNGs, not tables/)
 NB="$AOU_FIG_DIR/11c_slide_panels_all.ipynb"
 python - "$REPO/notebooks/11c_slide_panels.ipynb" "$NB" <<'PY'
@@ -26,7 +32,7 @@ PY
 (cd "$AOU_FIG_DIR" && jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 "$NB")
 cp "$AOU_FIG_DIR"/11c/tables/*.csv "$AOU_FIG_DIR/tables/"
 
-# 2-4. figures (R: ggplot2 patchwork dplyr readr showtext)
+# 2-4. figures (R: ggplot2 patchwork dplyr readr)
 cd "$HERE"
 Rscript make_aou_paper_figures.R
 python export_aou_figure_data.py

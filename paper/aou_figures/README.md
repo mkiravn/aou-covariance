@@ -26,9 +26,9 @@ and `paper_figure_data/`. It defaults to the Box copy (`Fall 2026/slide_panels_1
 cd ~/aou-covariance && git pull && bash paper/aou_figures/run_all.sh
 ```
 
-This needs the 1kg_eur merged tables in `~/grm_pheno_cov_1kg_eur`. Only the `.full.tsv`
-files are in the bucket (`1kg_eur/06_crossproducts/`). The `.jk.tsv` files (error bars) and
-`bins_wide.txt` exist only on the VM that ran `08_accumulate`. Every point is a bin of 50+
+This needs the 1kg_eur merged tables (`.full.tsv`, `.jk.tsv`, `bins_wide.txt`). `run_all.sh` fetches
+them from `1kg_eur/06_crossproducts/` in the bucket if `~/grm_pheno_cov_1kg_eur` lacks them;
+`08_accumulate` uploads all three (before 2026-12 it uploaded `.full.tsv` only, so rerun it once). Every point is a bin of 50+
 pairs, so the PDFs are aggregate and can be downloaded.
 
 ## On a laptop, from the exported tables
