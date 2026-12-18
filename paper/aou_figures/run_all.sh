@@ -29,6 +29,26 @@ for c in nb["cells"]:
         src += "\ncheck_legend = lambda *a, **k: None\n"
     c["source"] = src.splitlines(True)
 assert done == set(sets), f"11c settings not found: {set(sets) - done}"
+# extra cell: delete-block jackknife SE of every fitted coefficient, one refit per left-out block
+nb["cells"].append({"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": """
+rows = []
+for r in SLIDES.itertuples():
+    sums, jks = load_sums(r.full_tsv), load_jk(r.jk_tsv)
+    B = len(jks[CLASSES[0]][0])
+    for name, (ranges, design) in {**FITS, "Unrel": UNREL}.items():
+        beta, _ = fit(sums, ranges, design)
+        if beta is None:
+            continue
+        reps = [fit({c: (jks[c][0][b], jks[c][1][b]) for c in CLASSES}, ranges, design)[0] for b in range(B)]
+        if any(x is None for x in reps):
+            se = np.full(len(beta), np.nan)
+        else:
+            R = np.array(reps)
+            se = np.sqrt((B - 1) / B * ((R - R.mean(0)) ** 2).sum(0))
+        rows += [{"stem": r.stem, "model": name, "term": t, "estimate": e, "se": v} for t, (e, v) in enumerate(zip(beta, se))]
+pd.DataFrame(rows).to_csv(f"{OUT_DIR}/tables/coef_se.csv", index=False)
+print(len(rows), "coefficient SEs")
+"""})
 json.dump(nb, open(sys.argv[2], "w"), indent=1)
 PY
 (cd "$AOU_FIG_DIR" && jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 "$NB")

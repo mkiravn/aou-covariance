@@ -99,6 +99,19 @@ coef["drawn_in_paper"] = coef["model"].isin(DRAWN)
 for trait, g in coef[coef["model"] == "OneSlopeOffsets"].groupby("trait"):
     assert np.allclose(g["slope"], g["slope"].iloc[0], rtol=1e-6), trait
 
+# jackknife SEs (run_all.sh's extra 11c cell), matched to each row by its estimate
+sef = os.path.join(SRC, "coef_se.csv")
+if os.path.isfile(sef):
+    se = pd.read_csv(sef).merge(index[["stem", "trait"]], on="stem")
+    def se_of(trait, model, value):
+        g = se[(se["trait"] == trait) & (se["model"] == model)]
+        hit = g[np.isclose(g["estimate"], value, rtol=1e-6, atol=1e-12)]
+        return hit["se"].iloc[0] if len(hit) else np.nan
+    coef["slope_se"] = [se_of(t, m, v) for t, m, v in zip(coef["trait"], coef["model"], coef["slope"])]
+    coef["intercept_se"] = [se_of(t, m, v) for t, m, v in zip(coef["trait"], coef["model"], coef["intercept"])]
+    u = se[se["model"] == "Unrel"].set_index("trait")["se"]
+    traits["h2_Unrel_se"] = traits["trait"].map(u)
+
 assert points["n_pairs"].min() >= 50
 traits.to_csv(os.path.join(HERE, "aou_traits.csv"), index=False)
 points.to_csv(os.path.join(HERE, "aou_points.csv"), index=False)
