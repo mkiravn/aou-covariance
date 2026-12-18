@@ -37,5 +37,4 @@ pairs, so the PDFs are aggregate and can be downloaded.
 Rscript make_aou_paper_figures.R && python export_aou_figure_data.py && Rscript make_aou_ed_figures.R
 ```
 
-Fonts: the supplement uses Fira Sans from `$FIG_FONT_DIR` (default `paper/aou_figures/fonts/`, committed, OFL licence).
 The Extended Data figures use Helvetica.

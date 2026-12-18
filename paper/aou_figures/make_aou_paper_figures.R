@@ -20,17 +20,12 @@
 # writes paper_figures/figS_empirical_aou_*.{pdf,png} and paper_figures/supplementary_panels_aou.csv
 
 invisible(Sys.setlocale("LC_CTYPE", "en_US.UTF-8"))   # or the key's ± and en dash print as ".."
-getwd0 <- getwd()   # run from this folder (run_all.sh does); fonts/ lives here
 setwd(path.expand(Sys.getenv("AOU_FIG_DIR", "~/Library/CloudStorage/Box-Box/Fall 2026/slide_panels_1kg_eur")))   # data and outputs live there, not in git (README.md)
 suppressPackageStartupMessages({
-  library(ggplot2); library(patchwork); library(dplyr); library(readr); library(showtext)
+  library(ggplot2); library(patchwork); library(dplyr); library(readr)
 })
 
-FONT_DIR <- path.expand(Sys.getenv("FIG_FONT_DIR", file.path(getwd0, "fonts")))     # the UKB figures' Fira Sans
-font_add("Fira Sans", regular = file.path(FONT_DIR, "FiraSans-Regular.ttf"),
-         bold = file.path(FONT_DIR, "FiraSans-Bold.ttf"), italic = file.path(FONT_DIR, "FiraSans-Italic.ttf"))
-showtext_auto(); showtext_opts(dpi = 300)
-FONT <- "Fira Sans"
+FONT <- "sans"
 
 BASE <- 7.5
 GLITCH_BAND <- c(0.02, 0.05)
