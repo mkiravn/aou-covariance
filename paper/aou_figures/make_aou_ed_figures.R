@@ -39,12 +39,11 @@ short <- function(t) if (t %in% names(SHORT)) SHORT[[t]] else t
 
 BLUE <- c("#0072b2", "#7fbfe8"); PINK <- c("#cc79a7", "#f2bfdd"); GREEN <- c("#009e73", "#80d9be")
 R <- function(g, name, col) list(g = g, name = name, dark = col[1], light = col[2])
-FIGS <- list(
-  list(R("Anthropometry", "Anthropometry", BLUE), R("Lipids and glucose", "Lipids and\nglucose", PINK),
-       R("White blood cells", "White blood\ncells", PINK)),
-  list(R("Red blood cells", "Red blood\ncells", PINK),
-       R("Platelets, liver, kidney and cardiovascular", "Platelets, liver,\nkidney, cardio.", PINK),
-       R("Lifestyle and psychosocial", "Lifestyle and\npsychosocial", GREEN)))
+FIGS <- list(   # 1: anthropometry and lifestyle; 2: blood biomarkers and clinical measures
+  list(R("Anthropometry", "Anthropometry", BLUE), R("Lifestyle and psychosocial", "Lifestyle and\npsychosocial", GREEN)),
+  list(R("Lipids and glucose", "Lipids and\nglucose", PINK), R("White blood cells", "White blood\ncells", PINK),
+       R("Red blood cells", "Red blood\ncells", PINK),
+       R("Platelets, liver, kidney and cardiovascular", "Platelets, liver,\nkidney, cardio.", PINK)))
 
 theme_set(theme_classic(base_size = BASE, base_family = FONT) +
   theme(axis.line = element_line(linewidth = lw(0.5)), axis.ticks = element_line(linewidth = lw(0.5)),
