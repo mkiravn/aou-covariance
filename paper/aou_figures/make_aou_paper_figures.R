@@ -58,7 +58,13 @@ lab_y <- "phenotypic covariance"   # mean cross-product of standardised residual
 
 TABLES <- "tables"
 FITS <- c("FS")   # class fits drawn (HS and OneSlopeOffsets removed, matching the UKB figures)
-params <- read_csv(file.path(TABLES, "panel_params.csv"), show_col_types = FALSE)
+FROM_DATA <- !file.exists(file.path(TABLES, "panel_params.csv"))   # off the Workbench: the exported paper_figure_data/
+if (FROM_DATA) {
+  D_TR <- read_csv("paper_figure_data/aou_traits.csv", show_col_types = FALSE)
+  D_PTS <- read_csv("paper_figure_data/aou_points.csv", show_col_types = FALSE)
+  D_FITS <- read_csv("paper_figure_data/aou_fits.csv", show_col_types = FALSE)
+  params <- transmute(D_TR, phenotype, h2_unrel)
+} else params <- read_csv(file.path(TABLES, "panel_params.csv"), show_col_types = FALSE)
 
 # file stem -> trait name, and the groups of the All of Us supplementary slides
 NAMES <- c(
@@ -97,8 +103,16 @@ STEM_PHENO <- c(Standing_height = "height", Body_mass_index_BMI = "bmi",
 pheno_of <- function(stem) if (stem %in% names(STEM_PHENO)) STEM_PHENO[[stem]] else stem
 
 panel <- function(stem, title) {
-  pts <- read_csv(file.path(TABLES, paste0(stem, "_points.csv")), show_col_types = FALSE)
-  fits <- read_csv(file.path(TABLES, paste0(stem, "_fits.csv")), show_col_types = FALSE)
+  if (FROM_DATA) {
+    tr <- D_TR$trait[D_TR$stem == stem]
+    pts <- filter(D_PTS, trait == tr) |>
+      mutate(group = ifelse(pairs == "parent_offspring", "parent_offspring", "binned"),
+             x = x + ifelse(group == "parent_offspring", 0.004, 0))   # the notebook's drawing nudge (PO_XOFF)
+    fits <- filter(D_FITS, trait == tr)
+  } else {
+    pts <- read_csv(file.path(TABLES, paste0(stem, "_points.csv")), show_col_types = FALSE)
+    fits <- read_csv(file.path(TABLES, paste0(stem, "_fits.csv")), show_col_types = FALSE)
+  }
   oso <- filter(fits, model == "OneSlopeOffsets")
   cls <- filter(fits, model %in% FITS)
   h2 <- params$h2_unrel[params$phenotype == pheno_of(stem)]
